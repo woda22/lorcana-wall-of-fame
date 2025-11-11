@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lorcana Wall of Fame</title>
+  <link href="https://fonts.googleapis.com/css2?family=Waltograph&family=Pacifico&family=Luckiest+Guy&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --velvet:#6b031a;
+      --gold:#d4b35a;
+      --bg:#f6efe7;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Pacifico','Luckiest Guy',cursive;background:var(--bg);color:#222}
+
+    .stage{position:relative;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+
+    .wall{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#f5ede3,#efe5d6);padding:40px;transition:filter .8s ease;}
+    .wall-inner{width:100%;max-width:1400px;margin:auto;background:linear-gradient(180deg, #7a5236 0%, #5a3b27 100%);padding:36px;border-radius:12px;box-shadow:0 30px 60px rgba(20,10,5,0.4);position:relative;overflow:hidden}
+
+    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:start}
+    .frame{background:linear-gradient(180deg,#fffaf0,#fff3e6);padding:18px;border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,0.45);transition:transform .35s ease, box-shadow .35s ease;border:10px solid rgba(212,179,90,0.98);display:flex;align-items:center;justify-content:center;min-height:340px;cursor:pointer}
+    .frame img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:6px;transition:transform 0.3s ease;}
+    .frame:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 26px 50px rgba(0,0,0,0.55)}
+
+    /* Curtain */
+    .curtain{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:opacity 0.6s ease;}
+    .curtain .panel{position:absolute;top:0;bottom:0;width:51%;background:var(--velvet);box-shadow:inset -40px 0 60px rgba(0,0,0,0.6);transition:transform 1.1s cubic-bezier(.2,.9,.2,1);}
+    .curtain .panel.left{left:0;border-right:6px solid rgba(0,0,0,0.25);transform-origin:left center}
+    .curtain .panel.right{right:0;border-left:6px solid rgba(0,0,0,0.25);transform-origin:right center;background:linear-gradient(90deg,var(--velvet),#4a0010)}
+
+    .curtain::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;transform:translateX(-50%);background:linear-gradient(180deg,rgba(0,0,0,0.06),rgba(255,255,255,0.02),rgba(0,0,0,0.06));pointer-events:none;z-index:52}
+
+    .title-wrap{position:relative;z-index:60;text-align:center;cursor:pointer;user-select:none;transition:opacity 0.6s ease;}
+    .title{font-family:'Waltograph','Pacifico','Luckiest Guy',cursive;color:var(--gold);font-size:clamp(40px,8vw,90px);letter-spacing:2px;text-shadow:0 6px 18px rgba(0,0,0,0.6);animation:floaty 4s ease-in-out infinite}
+    .subtitle{font-family:'Pacifico',cursive;font-size:17px;color:#f5e9d7;margin-top:8px;animation:twinkle 3s ease-in-out infinite alternate}
+
+    @keyframes floaty {
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-8px)}
+    }
+
+    @keyframes twinkle {
+      0%{opacity:0.8}
+      50%{opacity:1}
+      100%{opacity:0.8}
+    }
+
+    .curtain.open .panel.left{transform:translateX(-102%)}
+    .curtain.open .panel.right{transform:translateX(102%)}
+    .curtain.open{pointer-events:none}
+
+    .sparkle{position:absolute;z-index:70;pointer-events:none;opacity:0.95}
+
+    .controls{position:fixed;left:18px;bottom:18px;z-index:80}
+    .btn{background:rgba(212,179,90,0.95);border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.25);font-family:'Luckiest Guy',cursive}
+
+    .lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;z-index:100;visibility:hidden;opacity:0;transition:opacity 0.4s ease;}
+    .lightbox.active{visibility:visible;opacity:1;}
+    .lightbox img{max-width:90%;max-height:90%;border:8px solid var(--gold);border-radius:12px;box-shadow:0 0 40px rgba(0,0,0,0.8);}
+
+    @media (max-width:900px){
+      .curtain .panel{width:60%}
+      .gallery{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+      .frame{min-height:260px}
+    }
+    @media (max-width:520px){
+      .curtain .panel{width:70%}
+      .title{font-size:48px}
+      .frame{min-height:200px;padding:12px;border-width:8px}
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" role="application" aria-label="Lorcana Wall of Fame">
+
+    <div class="wall" id="wall">
+      <div class="wall-inner" aria-hidden="true">
+        <h2 style="color:var(--gold);font-family:'Luckiest Guy',cursive;margin:0 0 18px 0;text-align:center;">The Wall of Fame</h2>
+        <div class="gallery">
+          <figure class="frame"><img src="4.jpg" alt="Obraz 4" onerror="this.src='placeholder.png'"></figure>
+          <figure class="frame"><img src="5.jpg" alt="Obraz 5" onerror="this.src='placeholder.png'"></figure>
+          <figure class="frame"><img src="6.jpg" alt="Obraz 6" onerror="this.src='placeholder.png'"></figure>
+          <figure class="frame"><img src="7.jpg" alt="Obraz 7" onerror="this.src='placeholder.png'"></figure>
+          <figure class="frame"><img src="8.jpg" alt="Obraz 8" onerror="this.src='placeholder.png'"></figure>
+          <figure class="frame"><img src="9.jpg" alt="Obraz 9" onerror="this.src='placeholder.png'"></figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="curtain" id="curtain" role="button" aria-pressed="false">
+      <div class="panel left"></div>
+      <div class="panel right"></div>
+      <div class="title-wrap" id="titleWrap" tabindex="0">
+        <div class="title">Lorcana Wall of Fame</div>
+        <div class="subtitle">Kliknij tutaj, aby odsłonić ścianę</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="resetBtn" aria-hidden="true">Zamknij kurtynę</button>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <img src="" alt="Powiększony obraz">
+  </div>
+
+  <script>
+    const curtain = document.getElementById('curtain');
+    const titleWrap = document.getElementById('titleWrap');
+    const resetBtn = document.getElementById('resetBtn');
+    const wall = document.getElementById('wall');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = lightbox.querySelector('img');
+
+    function openCurtain(){
+      curtain.classList.add('open');
+      curtain.setAttribute('aria-pressed','true');
+      wall.querySelector('.wall-inner').setAttribute('aria-hidden','false');
+      resetBtn.setAttribute('aria-hidden','false');
+      titleWrap.style.opacity = '0';
+      setTimeout(()=>{titleWrap.style.display='none';},600);
+    }
+
+    function closeCurtain(){
+      curtain.classList.remove('open');
+      curtain.setAttribute('aria-pressed','false');
+      wall.querySelector('.wall-inner').setAttribute('aria-hidden','true');
+      resetBtn.setAttribute('aria-hidden','true');
+      titleWrap.style.display='block';
+      setTimeout(()=>{titleWrap.style.opacity='1';},100);
+    }
+
+    titleWrap.addEventListener('click', openCurtain);
+    titleWrap.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ openCurtain(); e.preventDefault(); } });
+    curtain.querySelectorAll('.panel').forEach(p=>p.addEventListener('click', openCurtain));
+    resetBtn.addEventListener('click', closeCurtain);
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeCurtain(); });
+
+    document.querySelectorAll('.frame img').forEach(img => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.add('active');
+      });
+    });
+
+    lightbox.addEventListener('click', () => {
+      lightbox.classList.remove('active');
+      lightboxImg.src = '';
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+        lightbox.classList.remove('active');
+        lightboxImg.src = '';
+      }
+    });
+  </script>
+</body>
+</html>
